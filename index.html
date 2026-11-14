@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLAR MAX — Solar &amp; Electrical Services • Dumaguete City</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --navy-deep: #070F1D;
+      --navy-surface: #0D1B31;
+      --amber-glow: #F59E0B;
+      --orange-accent: #F3921F;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #070F1D;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(243, 146, 31, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(29, 78, 216, 0.18) 0%, transparent 48%),
+        linear-gradient(180deg, #070F1D 0%, #0C1A30 55%, #081222 100%);
+      color: #F1F5F9;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ambient floating solar orb */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+    .ambient-orb {
+      animation: pulseGlow 7s ease-in-out infinite;
+    }
+
+    /* Glassmorphic Cards */
+    .glass-header {
+      background: linear-gradient(145deg, rgba(13, 27, 49, 0.88) 0%, rgba(8, 18, 34, 0.94) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 3px solid #F3921F;
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.7), 0 4px 20px -4px rgba(243, 146, 31, 0.18);
+    }
+
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(20, 39, 70, 0.72) 0%, rgba(12, 25, 46, 0.82) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .metric-card {
+      background: linear-gradient(145deg, rgba(10, 21, 39, 0.92) 0%, rgba(15, 31, 56, 0.85) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 4px solid #F3921F;
+      box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(243, 146, 31, 0.35);
+    }
+
+    .hero-metric {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(243, 146, 31, 0.18) 0%, transparent 70%),
+        linear-gradient(145deg, rgba(10, 21, 39, 0.96) 0%, rgba(16, 33, 60, 0.9) 100%);
+      border: 1px solid rgba(243, 146, 31, 0.25);
+      border-left: 4px solid #F3921F;
+      box-shadow: 0 14px 32px -10px rgba(243, 146, 31, 0.22);
+    }
+
+    /* Segmented Navigation */
+    .nav-shell {
+      background: rgba(10, 21, 39, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 6px 16px -3px rgba(243, 146, 31, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .tab-inactive {
+      background: transparent;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .tab-inactive:hover {
+      color: #F8FAFC;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Buttons & Interactive Chips */
+    .btn-gradient {
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px -6px rgba(243, 146, 31, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-gradient:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -6px rgba(243, 146, 31, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-gradient:active {
+      transform: scale(0.97);
+    }
+
+    .preset-chip {
+      border: 1px solid rgba(243, 146, 31, 0.45);
+      color: #FBBF24;
+      background: rgba(12, 24, 45, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preset-chip:hover {
+      background: rgba(243, 146, 31, 0.18);
+      border-color: #F59E0B;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* High-Contrast Tactile Inputs */
+    .sleek-input {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .sleek-input::placeholder {
+      color: #94A3B8;
+      font-weight: 400;
+    }
+
+    .sleek-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25), 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .table-input {
+      background-color: rgba(10, 21, 39, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F8FAFC;
+      text-align: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .table-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Keypad Buttons */
+    .keypad-btn {
+      background: linear-gradient(145deg, rgba(19, 36, 65, 0.9) 0%, rgba(11, 23, 44, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #F8FAFC;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.14s ease;
+    }
+
+    .keypad-btn:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(28, 51, 90, 0.95);
+    }
+
+    .keypad-btn:active {
+      transform: scale(0.93);
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #F59E0B;
+    }
+
+    /* Step Enter Animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-animate {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Shake Animation on Wrong PIN */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake-error {
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(7, 15, 29, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(243, 146, 31, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(243, 146, 31, 0.6); }
+  </style>
+</head>
+<body class="py-6 px-4 flex flex-col justify-between items-center relative overflow-x-hidden">
+
+  <!-- Ambient Top Glow Orb -->
+  <div class="ambient-orb pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[240px] rounded-full bg-amber-500/15 blur-3xl -z-10"></div>
+
+  <!-- Main Mobile-First Container -->
+  <div class="w-full max-w-md mx-auto space-y-4">
+
+    <!-- ================= TOP BRAND HEADER CARD ================= -->
+    <header class="glass-header rounded-2xl px-6 py-5 relative overflow-hidden">
+      <div class="pointer-events-none absolute -right-8 -top-8 w-32 h-32 rounded-full bg-amber-500/10 blur-2xl"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-extrabold tracking-tight leading-none flex items-center gap-1.5">
+            <span class="text-white">SOLAR</span>
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#FBBF24] via-[#F3921F] to-[#EA580C]">MAX</span>
+          </h1>
+          <p class="text-[10.5px] font-semibold tracking-[0.16em] text-slate-300/80 uppercase mt-2">
+            SOLAR &amp; ELECTRICAL SERVICES &bull; DUMAGUETE CITY
+          </p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-600/10 border border-amber-400/30 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= 4-PILL SEGMENTED NAVIGATION BAR ================= -->
+    <nav class="nav-shell p-1.5 rounded-2xl grid grid-cols-4 gap-1" aria-label="Estimate Steps">
+      <button type="button" id="nav-tab-1" onclick="switchStep(1)" class="tab-active py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
+        1 Your Info
+      </button>
+      <button type="button" id="nav-tab-2" onclick="switchStep(2)" class="tab-inactive py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
+        2 Appliances
+      </button>
+      <button type="button" id="nav-tab-3" onclick="switchStep(3)" class="tab-inactive py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
+        3 Your Solar
+      </button>
+      <button type="button" id="nav-tab-4" onclick="switchStep(4)" class="tab-inactive py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
+        4 Clients &#128274;
+      </button>
+    </nav>
+
+    <!-- ================= STEP 1: YOUR INFO ================= -->
+    <section id="step-1" class="glass-panel step-animate rounded-2xl p-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-[#FBBF24] to-[#F3921F]">
+          Get your free solar estimate
+        </h2>
+        <p class="text-xs text-slate-300/75 mt-0.5">Enter your details and monthly electricity bill to begin.</p>
+      </div>
+
+      <!-- Name Field -->
+      <div>
+        <label for="userName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Name</label>
+        <input
+          type="text"
+          id="userName"
+          placeholder="Juan Dela Cruz"
+          oninput="calculateSolar()"
+          class="sleek-input w-full rounded-xl px-4 py-3 text-sm sm:text-base font-semibold"
+        >
+      </div>
+
+      <!-- Location Field -->
+      <div>
+        <label for="userLocation" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Location</label>
+        <input
+          type="text"
+          id="userLocation"
+          placeholder="Dumaguete City"
+          oninput="calculateSolar()"
+          class="sleek-input w-full rounded-xl px-4 py-3 text-sm sm:text-base font-semibold"
+        >
+      </div>
+
+      <!-- Two-Column Row: Monthly Bill & Rate -->
+      <div class="grid grid-cols-2 gap-3.5">
+        <div>
+          <label for="monthlyBill" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Monthly Bill (&#8369;)</label>
+          <input
+            type="number"
+            id="monthlyBill"
+            min="0"
+            step="100"
+            placeholder="6200"
+            oninput="calculateSolar()"
+            class="sleek-input w-full rounded-xl px-4 py-3 text-sm sm:text-base font-bold"
+          >
+        </div>
+        <div>
+          <label for="kwhRate" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Rate (&#8369;/kWh)</label>
+          <input
+            type="number"
+            id="kwhRate"
+            min="0.1"
+            step="0.01"
+            value="12.00"
+            placeholder="12.00"
+            oninput="calculateSolar()"
+            class="sleek-input w-full rounded-xl px-4 py-3 text-sm sm:text-base font-bold"
+          >
+        </div>
+      </div>
+
+      <!-- Bottom Right Next Button -->
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="switchStep(2)" class="btn-gradient px-7 py-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>Next</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= STEP 2: APPLIANCES ================= -->
+    <section id="step-2" class="glass-panel step-animate rounded-2xl p-6 space-y-5 hidden">
+      <div class="flex items-baseline justify-between">
+        <div class="flex items-baseline gap-2">
+          <h2 class="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-[#FBBF24] to-[#F3921F]">
+            What do you use?
+          </h2>
+          <span class="text-xs font-medium text-slate-400">(optional)</span>
+        </div>
+        <span id="totalApplianceKwhBadge" class="text-[11px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full hidden">
+          0.0 kWh/day
+        </span>
+      </div>
+
+      <!-- Sleek Interactive Preset Chips -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="addPreset('Aircon', 1000, 8)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <span>+ Aircon</span>
+        </button>
+        <button type="button" onclick="addPreset('Ref', 150, 24)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zm0 7h12M9 7v1m0 5v2"/></svg>
+          <span>+ Ref</span>
+        </button>
+        <button type="button" onclick="addPreset('Lights', 60, 6)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span>+ Lights</span>
+        </button>
+        <button type="button" onclick="addPreset('TV', 100, 5)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>+ TV</span>
+        </button>
+        <button type="button" onclick="addPreset('Fan', 75, 8)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 12c2.5-3 6-3 7 0s-2 6-7 0zm0 0c-2.5 3-6 3-7 0s2-6 7 0zm0 0c-3-2.5-3-6 0-7s6 2 0 7zm0 0c3 2.5 3 6 0 7s-6-2 0-7z"/></svg>
+          <span>+ Fan</span>
+        </button>
+        <button type="button" onclick="addPreset('Other', 200, 4)" class="preset-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>+ Other</span>
+        </button>
+      </div>
+
+      <!-- Clean Editable Appliance Table -->
+      <div class="bg-[#091426]/60 rounded-xl p-3 border border-white/5">
+        <div class="grid grid-cols-12 gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 pb-2 border-b border-white/10">
+          <div class="col-span-4">Item</div>
+          <div class="col-span-2 text-center">Qty</div>
+          <div class="col-span-3 text-center">Watts</div>
+          <div class="col-span-2 text-center">Hrs</div>
+          <div class="col-span-1"></div>
+        </div>
+
+        <div id="applianceList" class="divide-y divide-white/5 max-h-56 overflow-y-auto">
+          <!-- Dynamic rows -->
+        </div>
+
+        <p id="applianceHelperText" class="text-xs sm:text-sm font-medium text-amber-400/90 mt-3 flex items-center gap-1.5">
+          <span>Skip this and we'll size from your bill.</span>
+        </p>
+      </div>
+
+      <!-- Bottom Navigation Row -->
+      <div class="pt-1 flex items-center justify-between gap-3">
+        <button type="button" onclick="switchStep(1)" aria-label="Back to Your Info" class="preset-chip w-13 h-13 px-4 py-3.5 rounded-xl flex items-center justify-center text-base font-bold shrink-0 cursor-pointer">
+          &larr;
+        </button>
+        <button type="button" onclick="goToResults()" class="btn-gradient flex-1 py-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+          <span>See My Solar</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= STEP 3: YOUR SOLAR ================= -->
+    <section id="step-3" class="glass-panel step-animate rounded-2xl p-5 space-y-4 hidden">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-[#FBBF24] to-[#F3921F]">
+          Your recommended system
+        </h2>
+        <span id="clientTagBadge" class="text-[11px] font-semibold text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg truncate max-w-[130px] hidden"></span>
+      </div>
+
+      <!-- Est. Monthly Savings Hero Card -->
+      <div class="hero-metric rounded-2xl py-5 px-5 text-center relative overflow-hidden">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Est. Monthly Savings</div>
+        <div id="resSavings" class="text-4xl sm:text-[42px] font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#FDE68A] via-[#F59E0B] to-[#EA580C] mt-1">
+          &#8369;0
+        </div>
+      </div>
+
+      <!-- 2x2 Grid of Sleek Stat Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="metric-card rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Solar Panels</div>
+          <div id="resPanels" class="text-2xl font-extrabold text-[#F59E0B] mt-1">0</div>
+        </div>
+
+        <div class="metric-card rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">System Size</div>
+          <div id="resSystemSize" class="text-2xl font-extrabold text-[#F59E0B] mt-1">0.00 kWp</div>
+        </div>
+
+        <div class="metric-card rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Inverter</div>
+          <div id="resInverter" class="text-2xl font-extrabold text-[#F59E0B] mt-1">0.0 kW</div>
+        </div>
+
+        <div class="metric-card rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Battery Backup</div>
+          <div id="resBattery" class="text-2xl font-extrabold text-[#F59E0B] mt-1">0.0 kWh</div>
+        </div>
+      </div>
+
+      <!-- Disclaimer Note -->
+      <p class="text-[11px] leading-relaxed text-slate-300/80 px-0.5">
+        Estimate only, based on 4.5 sun hours and 550W panels. Final price and design after a free Solar Max site visit.
+      </p>
+
+      <!-- Primary Save CTA Button -->
+      <div>
+        <button type="button" onclick="saveCurrentClient()" class="btn-gradient w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+          <span>&#128190;</span>
+          <span>Save Client Estimate</span>
+        </button>
+      </div>
+
+      <!-- Contact Footer Card -->
+      <div class="bg-[#081222]/90 border border-white/10 rounded-xl p-4 space-y-1.5 shadow-inner">
+        <div class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+          <span>&#128222;</span>
+          <span>Ready for a quotation? Contact Solar Max:</span>
+        </div>
+        <div class="text-sm font-extrabold text-[#F59E0B]">
+          <a href="tel:09171272047" class="hover:underline">0917 127 2047</a>
+          <span class="mx-1.5 text-slate-500">&bull;</span>
+          <a href="tel:0355224812" class="hover:underline">035-522-4812</a>
+        </div>
+        <div class="text-xs text-slate-300 leading-snug">
+          South Banilad Highway, Banilad, Dumaguete City
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 4: PIN-PROTECTED CLIENTS DIRECTORY ================= -->
+    <section id="step-4" class="glass-panel step-animate rounded-2xl p-5 space-y-4 hidden">
+
+      <!-- PIN KEYPAD LOCK SCREEN -->
+      <div id="pinLockView" class="py-3 px-1 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/10 border border-amber-400/40 flex items-center justify-center text-2xl shadow-lg">
+          &#128274;
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Protected Client Directory</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Enter security PIN to access saved estimates</p>
+        </div>
+
+        <!-- PIN Dot Indicators -->
+        <div id="pinDotsContainer" class="flex items-center justify-center gap-3 py-1">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border border-amber-400/50 bg-transparent transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border border-amber-400/50 bg-transparent transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border border-amber-400/50 bg-transparent transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border border-amber-400/50 bg-transparent transition-all duration-150"></span>
+        </div>
+
+        <p id="pinErrorMsg" class="text-xs font-semibold text-rose-400 h-4"></p>
+
+        <!-- Tactile Numeric Keypad -->
+        <div class="max-w-[260px] mx-auto grid grid-cols-3 gap-2.5 pt-1">
+          <button type="button" onclick="pressPinDigit('1')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">1</button>
+          <button type="button" onclick="pressPinDigit('2')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">2</button>
+          <button type="button" onclick="pressPinDigit('3')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">3</button>
+          <button type="button" onclick="pressPinDigit('4')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">4</button>
+          <button type="button" onclick="pressPinDigit('5')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">5</button>
+          <button type="button" onclick="pressPinDigit('6')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">6</button>
+          <button type="button" onclick="pressPinDigit('7')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">7</button>
+          <button type="button" onclick="pressPinDigit('8')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">8</button>
+          <button type="button" onclick="pressPinDigit('9')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">9</button>
+          <button type="button" onclick="clearPinDigits()" class="keypad-btn h-13 py-3 rounded-xl text-xs font-bold text-slate-400 uppercase tracking-wider cursor-pointer">Clear</button>
+          <button type="button" onclick="pressPinDigit('0')" class="keypad-btn h-13 py-3 rounded-xl text-lg font-bold cursor-pointer">0</button>
+          <button type="button" onclick="backspacePinDigit()" aria-label="Backspace" class="keypad-btn h-13 py-3 rounded-xl text-base font-bold text-amber-400 cursor-pointer">&#9003;</button>
+        </div>
+
+        <div class="max-w-[260px] mx-auto pt-1">
+          <button type="button" onclick="verifyPin()" class="btn-gradient w-full py-3 rounded-xl font-bold text-sm cursor-pointer">
+            Unlock Records
+          </button>
+        </div>
+      </div>
+
+      <!-- UNLOCKED CLIENT DIRECTORY VIEW -->
+      <div id="unlockedClientsView" class="space-y-4 hidden">
+        <!-- Top Controls Bar -->
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#F59E0B]">Saved Clients</h2>
+            <p id="savedCountLabel" class="text-[11px] text-slate-400">0 saved records</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleChangePinBox()" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              &#9881;&#65039; Change PIN
+            </button>
+            <button type="button" onclick="lockClientsTab()" class="bg-[#081222] hover:bg-slate-900 text-slate-200 border border-white/15 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              &#128274; Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <input
+            type="text"
+            id="clientSearchInput"
+            placeholder="Search client name or location..."
+            oninput="renderSavedClients()"
+            class="table-input !text-left w-full rounded-xl pl-9 pr-4 py-2.5 text-xs font-medium"
+          >
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </div>
+
+        <!-- Inline Change PIN Form -->
+        <div id="changePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Security PIN</h3>
+            <button type="button" onclick="toggleChangePinBox()" class="text-xs text-slate-400 hover:text-white cursor-pointer">&times; Close</button>
+          </div>
+          <div class="space-y-2">
+            <input type="password" id="currentPinInput" inputmode="numeric" maxlength="8" placeholder="Current PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+              <input type="password" id="confirmPinInput" inputmode="numeric" maxlength="8" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+            </div>
+          </div>
+          <p id="changePinStatus" class="text-xs font-semibold hidden"></p>
+          <button type="button" onclick="updateSecurityPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">
+            Save New PIN
+          </button>
+        </div>
+
+        <!-- Saved Clients List Container -->
+        <div id="savedClientsList" class="space-y-3 max-h-[390px] overflow-y-auto pr-0.5">
+          <!-- Client cards rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Subtle Brand Footer -->
+    <footer class="pt-1 pb-3 text-center">
+      <p class="text-[11px] font-medium tracking-wider text-slate-500">
+        developed by: <span class="text-amber-500/80 font-semibold">SolarMax</span>
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- ================= EDIT CLIENT MODAL ================= -->
+  <div id="editClientModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel w-full max-w-sm rounded-2xl p-5 space-y-4 border border-amber-500/40 shadow-2xl step-animate">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-extrabold text-[#F59E0B]">Edit Client Estimate</h3>
+        <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-white text-lg font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+      <input type="hidden" id="editClientId">
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Client Name</label>
+          <input type="text" id="editClientName" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Location</label>
+          <input type="text" id="editClientLocation" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Monthly Bill (&#8369;)</label>
+            <input type="number" id="editClientBill" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Rate (&#8369;/kWh)</label>
+            <input type="number" step="0.01" id="editClientRate" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold">
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold border border-white/10 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="saveEditedClient()" class="flex-1 btn-gradient py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRMATION MODAL ================= -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel w-full max-w-xs rounded-2xl p-5 space-y-4 border border-rose-500/40 shadow-2xl text-center step-animate">
+      <div class="w-12 h-12 mx-auto rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl">
+        &#128465;&#65039;
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-white">Delete Client Record?</h3>
+        <p id="deleteConfirmText" class="text-xs text-slate-300 mt-1">This action cannot be undone.</p>
+      </div>
+      <input type="hidden" id="deleteTargetId">
+      <div class="flex items-center gap-2.5 pt-1">
+        <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold border border-white/10 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmDeleteClient()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg cursor-pointer">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING TOAST NOTIFICATION ================= -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div class="bg-[#0B172C] border border-amber-400/50 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    // Application State
+    let appliances = [];
+    let enteredPinBuffer = '';
+    let toastTimer = null;
+    let currentEstimateSnapshot = {
+      savings: 0,
+      panels: 0,
+      systemKwp: 0,
+      inverterKw: 0,
+      batteryKwh: 0
+    };
+
+    // Supabase connection (publishable key is safe to expose; tables are locked by RLS
+    // and all access goes through PIN-checked database functions)
+    const SUPABASE_URL = 'https://amrjmctujtxkhqbwpxbd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_dLljT6SjQrBhb_HFLVtJsg__B9Wmaii';
+    let sessionPin = '';
+    let clientsCache = [];
+
+    async function rpc(fn, args) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+          body: JSON.stringify(args)
+        });
+        if (!res.ok) return { ok: false, reason: 'error' };
+        return await res.json();
+      } catch (e) {
+        return { ok: false, reason: 'network' };
+      }
+    }
+
+    function reasonText(r) {
+      if (r === 'network') return 'No internet connection. Try again.';
+      if (r === 'locked') return 'Too many wrong tries. Wait 1 minute.';
+      if (r === 'bad') return 'Incorrect PIN. Please try again.';
+      return 'Something went wrong. Try again.';
+    }
+
+    function mapRow(r) {
+      return {
+        id: r.id,
+        name: r.name,
+        location: r.location,
+        monthlyBill: Number(r.monthly_bill) || 0,
+        kwhRate: Number(r.kwh_rate) || DEFAULT_RATE,
+        appliances: r.appliances || [],
+        estimate: r.estimate || {},
+        dateSaved: new Date(r.created_at).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+      };
+    }
+
+    // Engineering Constants
+    const SUN_HOURS = 4.5;
+    const PANEL_WATTS = 550;
+    const SYSTEM_EFFICIENCY = 0.80;
+    const DEFAULT_RATE = 12.00;
+
+    // Toast Helper
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    // Step Switcher
+    function switchStep(stepNumber) {
+      // Strictly lock Tab 4 whenever navigating to or away from it
+      if (stepNumber === 4) {
+        lockClientsTab();
+      }
+
+      [1, 2, 3, 4].forEach(num => {
+        const sec = document.getElementById(`step-${num}`);
+        const btn = document.getElementById(`nav-tab-${num}`);
+        if (num === stepNumber) {
+          sec.classList.remove('hidden');
+          sec.classList.remove('step-animate');
+          void sec.offsetWidth; // trigger reflow for smooth animation
+          sec.classList.add('step-animate');
+
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+
+      calculateSolar();
+    }
+
+    // ================= PIN KEYPAD & STORAGE LOGIC =================
+    function getSavedClients() {
+      return clientsCache;
+    }
+
+    function renderPinDots() {
+      const storedLen = Math.max(4, enteredPinBuffer.length);
+      const container = document.getElementById('pinDotsContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < storedLen; i++) {
+        const filled = i < enteredPinBuffer.length;
+        const dot = document.createElement('span');
+        dot.className = filled
+          ? 'w-3.5 h-3.5 rounded-full bg-[#F59E0B] border border-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.8)] scale-110 transition-all duration-150'
+          : 'w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all duration-150';
+        container.appendChild(dot);
+      }
+    }
+
+    function pressPinDigit(digit) {
+      if (enteredPinBuffer.length >= 8) return;
+      enteredPinBuffer += digit;
+      document.getElementById('pinErrorMsg').textContent = '';
+      renderPinDots();
+    }
+
+    function backspacePinDigit() {
+      enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+      document.getElementById('pinErrorMsg').textContent = '';
+      renderPinDots();
+    }
+
+    function clearPinDigits() {
+      enteredPinBuffer = '';
+      document.getElementById('pinErrorMsg').textContent = '';
+      renderPinDots();
+    }
+
+    function lockClientsTab() {
+      enteredPinBuffer = '';
+      sessionPin = '';
+      clientsCache = [];
+      document.getElementById('pinLockView').classList.remove('hidden');
+      document.getElementById('unlockedClientsView').classList.add('hidden');
+      document.getElementById('changePinBox').classList.add('hidden');
+      document.getElementById('pinErrorMsg').textContent = '';
+      renderPinDots();
+    }
+
+    async function verifyPin() {
+      const errorEl = document.getElementById('pinErrorMsg');
+      const dotsEl = document.getElementById('pinDotsContainer');
+      if (!enteredPinBuffer) return;
+      const pin = enteredPinBuffer;
+      errorEl.textContent = 'Checking...';
+      const res = await rpc('solar_list', { p_pin: pin });
+
+      if (res.ok) {
+        sessionPin = pin;
+        clientsCache = (res.rows || []).map(mapRow);
+        enteredPinBuffer = '';
+        errorEl.textContent = '';
+        document.getElementById('pinLockView').classList.add('hidden');
+        document.getElementById('unlockedClientsView').classList.remove('hidden');
+        document.getElementById('clientSearchInput').value = '';
+        renderSavedClients();
+      } else {
+        errorEl.textContent = reasonText(res.reason);
+        dotsEl.classList.remove('shake-error');
+        void dotsEl.offsetWidth;
+        dotsEl.classList.add('shake-error');
+        enteredPinBuffer = '';
+        renderPinDots();
+      }
+    }
+
+    // Physical keyboard support when PIN lock screen is visible
+    window.addEventListener('keydown', (e) => {
+      const step4 = document.getElementById('step-4');
+      const lockView = document.getElementById('pinLockView');
+      if (step4.classList.contains('hidden') || lockView.classList.contains('hidden')) return;
+
+      if (/^\d$/.test(e.key)) {
+        pressPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        backspacePinDigit();
+      } else if (e.key === 'Escape') {
+        clearPinDigits();
+      } else if (e.key === 'Enter') {
+        verifyPin();
+      }
+    });
+
+    function toggleChangePinBox() {
+      const box = document.getElementById('changePinBox');
+      const status = document.getElementById('changePinStatus');
+      box.classList.toggle('hidden');
+      status.classList.add('hidden');
+      document.getElementById('currentPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmPinInput').value = '';
+    }
+
+    async function updateSecurityPin() {
+      const currentVal = document.getElementById('currentPinInput').value.trim();
+      const newVal = document.getElementById('newPinInput').value.trim();
+      const confirmVal = document.getElementById('confirmPinInput').value.trim();
+      const status = document.getElementById('changePinStatus');
+
+      status.classList.remove('hidden', 'text-rose-400', 'text-emerald-400');
+
+      if (newVal.length < 4 || newVal.length > 8 || !/^\d+$/.test(newVal)) {
+        status.textContent = 'New PIN must be 4 to 8 numeric digits.';
+        status.classList.add('text-rose-400');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        status.textContent = 'New PIN and confirmation do not match.';
+        status.classList.add('text-rose-400');
+        return;
+      }
+
+      const res = await rpc('solar_change_pin', { p_old: currentVal, p_new: newVal });
+      if (!res.ok) {
+        status.textContent = res.reason === 'bad' ? 'Current PIN is incorrect.' : reasonText(res.reason);
+        status.classList.add('text-rose-400');
+        return;
+      }
+
+      sessionPin = newVal;
+      status.textContent = 'Security PIN updated!';
+      status.classList.add('text-emerald-400');
+      showToast('Security PIN updated');
+      setTimeout(() => {
+        document.getElementById('changePinBox').classList.add('hidden');
+      }, 1000);
+    }
+
+    async function saveCurrentClient() {
+      calculateSolar();
+      const name = document.getElementById('userName').value.trim() || 'Walk-in Client';
+      const location = document.getElementById('userLocation').value.trim() || 'Dumaguete City';
+      const monthlyBill = parseFloat(document.getElementById('monthlyBill').value) || 0;
+      const kwhRate = parseFloat(document.getElementById('kwhRate').value) || DEFAULT_RATE;
+
+      const res = await rpc('solar_save', {
+        p_name: name,
+        p_location: location,
+        p_bill: monthlyBill,
+        p_rate: kwhRate,
+        p_appliances: appliances,
+        p_estimate: currentEstimateSnapshot
+      });
+
+      if (res.ok) {
+        showToast(`Saved estimate for ${name}`);
+      } else {
+        showToast(reasonText(res.reason));
+      }
+    }
+
+    function renderSavedClients() {
+      const container = document.getElementById('savedClientsList');
+      const countLabel = document.getElementById('savedCountLabel');
+      const searchInput = document.getElementById('clientSearchInput');
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+      const allClients = getSavedClients();
+      const filtered = query
+        ? allClients.filter(c =>
+            (c.name || '').toLowerCase().includes(query) ||
+            (c.location || '').toLowerCase().includes(query)
+          )
+        : allClients;
+
+      countLabel.textContent = `${allClients.length} saved record${allClients.length === 1 ? '' : 's'}`;
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#081222]/80 rounded-xl p-6 text-center border border-white/10">
+            <p class="text-xs font-semibold text-slate-300">${query ? 'No matching clients found.' : 'No saved client estimates yet.'}</p>
+            <p class="text-[11px] text-slate-400 mt-1">${query ? 'Try a different search keyword.' : 'Generate an estimate in Step 3 and tap "Save Client Estimate".'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(client => {
+        const est = client.estimate || { savings: 0, panels: 0, systemKwp: 0, inverterKw: 0, batteryKwh: 0 };
+        const card = document.createElement('div');
+        card.className = 'metric-card rounded-xl p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(client.name)}</h3>
+              <p class="text-[11px] text-slate-300/80 truncate">${escapeHtml(client.location)} &bull; ${escapeHtml(client.dateSaved || '')}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-[#F59E0B]">&#8369;${Number(est.savings || 0).toLocaleString()}/mo</div>
+              <div class="text-[10px] text-slate-400">Bill: &#8369;${Number(client.monthlyBill || 0).toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-[#070F1D]/90 border border-white/5 rounded-lg p-2 text-center text-[11px]">
+            <div>
+              <span class="block text-slate-400 text-[10px]">System</span>
+              <span class="font-bold text-white">${Number(est.systemKwp || 0).toFixed(2)} kWp (${est.panels || 0}p)</span>
+            </div>
+            <div>
+              <span class="block text-slate-400 text-[10px]">Inverter</span>
+              <span class="font-bold text-white">${Number(est.inverterKw || 0).toFixed(1)} kW</span>
+            </div>
+            <div>
+              <span class="block text-slate-400 text-[10px]">Battery</span>
+              <span class="font-bold text-white">${Number(est.batteryKwh || 0).toFixed(1)} kWh</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-0.5">
+            <button type="button" onclick="loadClientRecord('${client.id}')" class="btn-gradient px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              View / Load
+            </button>
+            <button type="button" onclick="openEditModal('${client.id}')" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              Edit
+            </button>
+            <button type="button" onclick="openDeleteModal('${client.id}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              Delete
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function loadClientRecord(id) {
+      const clients = getSavedClients();
+      const client = clients.find(c => c.id === id);
+      if (!client) return;
+
+      document.getElementById('userName').value = client.name || '';
+      document.getElementById('userLocation').value = client.location || '';
+      document.getElementById('monthlyBill').value = client.monthlyBill || '';
+      document.getElementById('kwhRate').value = client.kwhRate || DEFAULT_RATE;
+      appliances = Array.isArray(client.appliances) ? JSON.parse(JSON.stringify(client.appliances)) : [];
+
+      renderAppliances();
+      calculateSolar();
+      switchStep(3);
+      showToast(`Loaded ${client.name}`);
+    }
+
+    // Edit Modal Functions
+    function openEditModal(id) {
+      const clients = getSavedClients();
+      const client = clients.find(c => c.id === id);
+      if (!client) return;
+
+      document.getElementById('editClientId').value = client.id;
+      document.getElementById('editClientName').value = client.name || '';
+      document.getElementById('editClientLocation').value = client.location || '';
+      document.getElementById('editClientBill').value = client.monthlyBill || 0;
+      document.getElementById('editClientRate').value = client.kwhRate || DEFAULT_RATE;
+
+      document.getElementById('editClientModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editClientModal').classList.add('hidden');
+    }
+
+    async function saveEditedClient() {
+      const id = document.getElementById('editClientId').value;
+      const clients = getSavedClients();
+      const index = clients.findIndex(c => c.id === id);
+      if (index === -1) return;
+
+      const updatedName = document.getElementById('editClientName').value.trim() || 'Walk-in Client';
+      const updatedLoc = document.getElementById('editClientLocation').value.trim() || 'Dumaguete City';
+      const updatedBill = parseFloat(document.getElementById('editClientBill').value) || 0;
+      const updatedRate = parseFloat(document.getElementById('editClientRate').value) || DEFAULT_RATE;
+
+      const clientApps = clients[index].appliances || [];
+      let appDailyKwh = 0;
+      let appPeakWatts = 0;
+      clientApps.forEach(item => {
+        appDailyKwh += (item.qty * item.watts * item.hrs) / 1000;
+        appPeakWatts += (item.qty * item.watts);
+      });
+
+      const billDailyKwh = updatedBill > 0 ? (updatedBill / updatedRate) / 30 : 0;
+      const targetDailyKwh = appDailyKwh > 0 ? appDailyKwh : billDailyKwh;
+
+      let newEst = { savings: 0, panels: 0, systemKwp: 0, inverterKw: 0, batteryKwh: 0 };
+      if (targetDailyKwh > 0) {
+        const reqKwp = targetDailyKwh / (SUN_HOURS * SYSTEM_EFFICIENCY);
+        const panelsCount = Math.max(1, Math.ceil((reqKwp * 1000) / PANEL_WATTS));
+        const sysKwp = (panelsCount * PANEL_WATTS) / 1000;
+        const minInv = Math.max(sysKwp, (appPeakWatts * 1.2) / 1000);
+        const stdInvs = [3.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0];
+        const invKw = stdInvs.find(s => s >= minInv) || Math.ceil(minInv);
+        const battKwh = Math.max(5.0, Math.ceil((targetDailyKwh * 0.6) / 5) * 5);
+        let savings = Math.round(sysKwp * SUN_HOURS * 30 * SYSTEM_EFFICIENCY * updatedRate);
+        if (updatedBill > 0 && savings > updatedBill) savings = Math.round(updatedBill);
+
+        newEst = {
+          savings: savings,
+          panels: panelsCount,
+          systemKwp: sysKwp,
+          inverterKw: invKw,
+          batteryKwh: battKwh
+        };
+      }
+
+      const res = await rpc('solar_update', {
+        p_pin: sessionPin,
+        p_id: id,
+        p_name: updatedName,
+        p_location: updatedLoc,
+        p_bill: updatedBill,
+        p_rate: updatedRate,
+        p_estimate: newEst
+      });
+      if (!res.ok) {
+        showToast(reasonText(res.reason));
+        return;
+      }
+
+      clients[index].name = updatedName;
+      clients[index].location = updatedLoc;
+      clients[index].monthlyBill = updatedBill;
+      clients[index].kwhRate = updatedRate;
+      clients[index].estimate = newEst;
+
+      closeEditModal();
+      renderSavedClients();
+      showToast('Client details updated');
+    }
+
+    // Delete Confirmation Modal Functions
+    function openDeleteModal(id) {
+      const clients = getSavedClients();
+      const client = clients.find(c => c.id === id);
+      if (!client) return;
+
+      document.getElementById('deleteTargetId').value = id;
+      document.getElementById('deleteConfirmText').textContent = `Remove "${client.name}" from saved records?`;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+    }
+
+    async function confirmDeleteClient() {
+      const id = document.getElementById('deleteTargetId').value;
+      const res = await rpc('solar_delete', { p_pin: sessionPin, p_id: id });
+      if (!res.ok) {
+        showToast(reasonText(res.reason));
+        return;
+      }
+      clientsCache = clientsCache.filter(c => c.id !== id);
+      closeDeleteModal();
+      renderSavedClients();
+      showToast('Client record deleted');
+    }
+
+    // ================= APPLIANCES & SOLAR ENGINE =================
+    function addPreset(name, watts, hrs) {
+      appliances.push({
+        id: Date.now() + Math.random(),
+        name: name,
+        qty: 1,
+        watts: watts,
+        hrs: hrs
+      });
+      renderAppliances();
+      calculateSolar();
+    }
+
+    function updateAppliance(id, field, value) {
+      const item = appliances.find(a => a.id === id);
+      if (!item) return;
+
+      if (field === 'name') {
+        item.name = value;
+      } else {
+        const num = parseFloat(value);
+        item[field] = isNaN(num) || num < 0 ? 0 : num;
+      }
+      updateApplianceBadge();
+      calculateSolar();
+    }
+
+    function removeAppliance(id) {
+      appliances = appliances.filter(a => a.id !== id);
+      renderAppliances();
+      calculateSolar();
+    }
+
+    function updateApplianceBadge() {
+      const badge = document.getElementById('totalApplianceKwhBadge');
+      let dailyKwh = 0;
+      appliances.forEach(item => {
+        dailyKwh += (item.qty * item.watts * item.hrs) / 1000;
+      });
+      if (appliances.length > 0) {
+        badge.textContent = `${dailyKwh.toFixed(1)} kWh/day`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderAppliances() {
+      const listContainer = document.getElementById('applianceList');
+      const helperText = document.getElementById('applianceHelperText');
+      listContainer.innerHTML = '';
+      updateApplianceBadge();
+
+      if (appliances.length === 0) {
+        helperText.textContent = "Skip this and we'll size from your bill.";
+        return;
+      }
+
+      helperText.textContent = "Add more appliances or proceed to see your solar size.";
+
+      appliances.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-1.5 items-center py-2';
+        row.innerHTML = `
+          <div class="col-span-4">
+            <input
+              type="text"
+              value="${escapeHtml(item.name)}"
+              onchange="updateAppliance(${item.id}, 'name', this.value)"
+              class="table-input w-full rounded-lg px-2 py-1.5 text-xs !text-left font-medium"
+            >
+          </div>
+          <div class="col-span-2">
+            <input
+              type="number"
+              min="1"
+              value="${item.qty}"
+              oninput="updateAppliance(${item.id}, 'qty', this.value)"
+              class="table-input w-full rounded-lg px-1 py-1.5 text-xs font-semibold"
+            >
+          </div>
+          <div class="col-span-3">
+            <input
+              type="number"
+              min="1"
+              value="${item.watts}"
+              oninput="updateAppliance(${item.id}, 'watts', this.value)"
+              class="table-input w-full rounded-lg px-1 py-1.5 text-xs font-semibold text-amber-300"
+            >
+          </div>
+          <div class="col-span-2">
+            <input
+              type="number"
+              min="0"
+              max="24"
+              step="0.5"
+              value="${item.hrs}"
+              oninput="updateAppliance(${item.id}, 'hrs', this.value)"
+              class="table-input w-full rounded-lg px-1 py-1.5 text-xs font-semibold"
+            >
+          </div>
+          <div class="col-span-1 flex justify-end">
+            <button
+              type="button"
+              onclick="removeAppliance(${item.id})"
+              aria-label="Remove item"
+              class="text-rose-400 hover:text-rose-300 font-bold text-base px-1 cursor-pointer"
+            >&times;</button>
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    function goToResults() {
+      calculateSolar();
+      switchStep(3);
+    }
+
+    function calculateSolar() {
+      const nameVal = document.getElementById('userName').value.trim();
+      const tagBadge = document.getElementById('clientTagBadge');
+      if (nameVal) {
+        tagBadge.textContent = nameVal;
+        tagBadge.classList.remove('hidden');
+      } else {
+        tagBadge.classList.add('hidden');
+      }
+
+      const billRaw = document.getElementById('monthlyBill').value;
+      const rateRaw = document.getElementById('kwhRate').value;
+
+      const monthlyBill = parseFloat(billRaw) || 0;
+      const rate = parseFloat(rateRaw) > 0 ? parseFloat(rateRaw) : DEFAULT_RATE;
+
+      let applianceDailyKwh = 0;
+      let appliancePeakWatts = 0;
+      appliances.forEach(item => {
+        applianceDailyKwh += (item.qty * item.watts * item.hrs) / 1000;
+        appliancePeakWatts += (item.qty * item.watts);
+      });
+
+      const billMonthlyKwh = monthlyBill > 0 ? (monthlyBill / rate) : 0;
+      const billDailyKwh = billMonthlyKwh / 30;
+
+      let targetDailyKwh = 0;
+      if (applianceDailyKwh > 0) {
+        targetDailyKwh = applianceDailyKwh;
+      } else if (billDailyKwh > 0) {
+        targetDailyKwh = billDailyKwh;
+      }
+
+      if (targetDailyKwh <= 0) {
+        currentEstimateSnapshot = { savings: 0, panels: 0, systemKwp: 0, inverterKw: 0, batteryKwh: 0 };
+        document.getElementById('resSavings').innerHTML = '&#8369;0';
+        document.getElementById('resPanels').textContent = '0';
+        document.getElementById('resSystemSize').textContent = '0.00 kWp';
+        document.getElementById('resInverter').textContent = '0.0 kW';
+        document.getElementById('resBattery').textContent = '0.0 kWh';
+        return;
+      }
+
+      const requiredKwp = targetDailyKwh / (SUN_HOURS * SYSTEM_EFFICIENCY);
+      const panelsCount = Math.max(1, Math.ceil((requiredKwp * 1000) / PANEL_WATTS));
+      const systemKwp = (panelsCount * PANEL_WATTS) / 1000;
+
+      const minInverterKw = Math.max(systemKwp, (appliancePeakWatts * 1.2) / 1000);
+      const standardInverters = [3.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0];
+      let inverterKw = standardInverters.find(size => size >= minInverterKw);
+      if (!inverterKw) {
+        inverterKw = Math.ceil(minInverterKw);
+      }
+
+      const rawBatteryKwh = targetDailyKwh * 0.6;
+      const batteryKwh = Math.max(5.0, Math.ceil(rawBatteryKwh / 5) * 5);
+
+      const monthlyGeneratedKwh = systemKwp * SUN_HOURS * 30 * SYSTEM_EFFICIENCY;
+      let estMonthlySavings = Math.round(monthlyGeneratedKwh * rate);
+      if (monthlyBill > 0 && estMonthlySavings > monthlyBill) {
+        estMonthlySavings = Math.round(monthlyBill);
+      }
+
+      currentEstimateSnapshot = {
+        savings: estMonthlySavings,
+        panels: panelsCount,
+        systemKwp: systemKwp,
+        inverterKw: inverterKw,
+        batteryKwh: batteryKwh
+      };
+
+      document.getElementById('resSavings').innerHTML = '&#8369;' + estMonthlySavings.toLocaleString();
+      document.getElementById('resPanels').textContent = panelsCount.toString();
+      document.getElementById('resSystemSize').textContent = systemKwp.toFixed(2) + ' kWp';
+      document.getElementById('resInverter').textContent = inverterKw.toFixed(1) + ' kW';
+      document.getElementById('resBattery').textContent = batteryKwh.toFixed(1) + ' kWh';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPinDots();
+      renderAppliances();
+      calculateSolar();
+    });
+  </script>
+</body>
+</html>
