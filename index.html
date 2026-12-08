@@ -902,13 +902,31 @@
       }, 1000);
     }
 
+    // Block re-saving until the client name is changed (remembered after reload)
+    let lastSavedName = '';
+    try { lastSavedName = localStorage.getItem('solarLastSavedName') || ''; } catch (e) {}
+    let isSaving = false;
+
+    function setLastSavedName(value) {
+      lastSavedName = value;
+      try { localStorage.setItem('solarLastSavedName', value); } catch (e) {}
+    }
+
     async function saveCurrentClient() {
+      if (isSaving) return;
       calculateSolar();
       const name = document.getElementById('userName').value.trim() || 'Walk-in Client';
       const location = document.getElementById('userLocation').value.trim() || 'Dumaguete City';
       const monthlyBill = parseFloat(document.getElementById('monthlyBill').value) || 0;
       const kwhRate = parseFloat(document.getElementById('kwhRate').value) || DEFAULT_RATE;
 
+      const nameKey = name.toLowerCase().replace(/\s+/g, ' ');
+      if (nameKey === lastSavedName) {
+        showToast('Already saved. Change the client name to save again.');
+        return;
+      }
+
+      isSaving = true;
       const res = await rpc('solar_save', {
         p_name: name,
         p_location: location,
@@ -918,7 +936,10 @@
         p_estimate: currentEstimateSnapshot
       });
 
+      isSaving = false;
+
       if (res.ok) {
+        setLastSavedName(nameKey);
         showToast(`Saved estimate for ${name}`);
       } else {
         showToast(reasonText(res.reason));
@@ -1121,6 +1142,7 @@
     async function confirmDeleteClient() {
       const id = document.getElementById('deleteTargetId').value;
       const res = await rpc('solar_delete', { p_pin: sessionPin, p_id: id });
+      if (res.ok) setLastSavedName(''); // allow saving again after a delete
       if (!res.ok) {
         showToast(reasonText(res.reason));
         return;
