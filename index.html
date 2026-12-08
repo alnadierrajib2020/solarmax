@@ -249,7 +249,7 @@
     </header>
 
     <!-- ================= 4-PILL SEGMENTED NAVIGATION BAR ================= -->
-    <nav class="nav-shell p-1.5 rounded-2xl grid grid-cols-4 gap-1" aria-label="Estimate Steps">
+    <nav class="nav-shell p-1.5 rounded-2xl grid grid-cols-5 gap-1" aria-label="Estimate Steps">
       <button type="button" id="nav-tab-1" onclick="switchStep(1)" class="tab-active py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
         1 Your Info
       </button>
@@ -261,6 +261,9 @@
       </button>
       <button type="button" id="nav-tab-4" onclick="switchStep(4)" class="tab-inactive py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
         4 Clients &#128274;
+      </button>
+      <button type="button" id="nav-tab-5" onclick="switchStep(5)" class="tab-inactive py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs text-center transition-all duration-200 cursor-pointer truncate">
+        5 Monitoring &#128274;
       </button>
     </nav>
 
@@ -587,6 +590,29 @@
 
     </section>
 
+    <section id="step-5" class="glass-panel step-animate rounded-2xl p-5 space-y-4 hidden">
+      <h2 class="text-lg font-extrabold text-[#F59E0B]">Monitoring Accounts</h2>
+
+      <form id="monLockView" onsubmit="unlockMonitoring(event)" class="space-y-3">
+        <input type="password" id="monPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter security PIN" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+        <button type="submit" class="btn-gradient w-full py-3 rounded-xl font-bold text-sm cursor-pointer">Unlock</button>
+      </form>
+
+      <div id="monView" class="space-y-4 hidden">
+        <form onsubmit="saveMonitoring(event)" class="space-y-2">
+          <input type="hidden" id="monId">
+          <input type="text" id="monLabel" maxlength="120" autocomplete="off" placeholder="Client name (optional)" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <input type="email" id="monEmail" required maxlength="160" autocomplete="off" placeholder="Email" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <input type="text" id="monPassword" required maxlength="200" autocomplete="off" placeholder="Password" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <div class="flex gap-2">
+            <button type="submit" id="monSaveBtn" class="btn-gradient flex-1 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Save Account</button>
+            <button type="button" onclick="resetMonForm()" class="preset-chip px-4 rounded-xl text-xs font-bold cursor-pointer">Clear</button>
+          </div>
+        </form>
+        <div id="monList" class="space-y-2"></div>
+      </div>
+    </section>
+
     <!-- Subtle Brand Footer -->
     <footer class="pt-1 pb-3 text-center">
       <p class="text-[11px] font-medium tracking-wider text-slate-500">
@@ -744,6 +770,103 @@
       }, 2600);
     }
 
+    // ================= MONITORING ACCOUNTS =================
+    let monPinValue = '';
+    let monRows = [];
+
+    function lockMonitoring() {
+      monPinValue = '';
+      monRows = [];
+      document.getElementById('monPin').value = '';
+      document.getElementById('monList').innerHTML = '';
+      resetMonForm();
+      document.getElementById('monLockView').classList.remove('hidden');
+      document.getElementById('monView').classList.add('hidden');
+    }
+
+    function resetMonForm() {
+      ['monId', 'monLabel', 'monEmail', 'monPassword'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('monSaveBtn').textContent = 'Save Account';
+    }
+
+    function monError(r) {
+      showToast(r === 'invalid' ? 'Email and password are required.' : reasonText(r));
+    }
+
+    async function loadMonitoring(pin) {
+      const res = await rpc('solar_mon_list', { p_pin: pin });
+      if (!res.ok) return monError(res.reason);
+      monPinValue = pin;
+      monRows = res.rows || [];
+      document.getElementById('monLockView').classList.add('hidden');
+      document.getElementById('monView').classList.remove('hidden');
+      renderMonitoring();
+    }
+
+    function unlockMonitoring(e) {
+      e.preventDefault();
+      const pin = document.getElementById('monPin').value.trim();
+      if (pin) loadMonitoring(pin);
+    }
+
+    function renderMonitoring() {
+      const btn = 'preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer';
+      document.getElementById('monList').innerHTML = monRows.map(r => `
+        <div class="metric-card rounded-xl p-3 text-xs space-y-1 break-all">
+          <p class="font-extrabold text-white">${escapeHtml(r.label || 'No name')}</p>
+          <p class="text-slate-200">Email: ${escapeHtml(r.email)}</p>
+          <p class="text-slate-200">Password: <span id="monpw-${r.id}">••••••••</span></p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleMonPassword('${r.id}')" class="${btn}">Show / Hide</button>
+            <button type="button" onclick="editMonitoring('${r.id}')" class="${btn}">Edit</button>
+            <button type="button" onclick="deleteMonitoring('${r.id}')" class="${btn}">Delete</button>
+          </div>
+        </div>`).join('') || '<p class="text-xs text-slate-400 text-center">No accounts saved yet.</p>';
+    }
+
+    function toggleMonPassword(id) {
+      const el = document.getElementById(`monpw-${id}`);
+      const row = monRows.find(r => r.id === id);
+      el.textContent = el.textContent === '••••••••' ? row.password : '••••••••';
+    }
+
+    function editMonitoring(id) {
+      const row = monRows.find(r => r.id === id);
+      document.getElementById('monId').value = row.id;
+      document.getElementById('monLabel').value = row.label;
+      document.getElementById('monEmail').value = row.email;
+      document.getElementById('monPassword').value = row.password;
+      document.getElementById('monSaveBtn').textContent = 'Update Account';
+      document.getElementById('monLabel').focus();
+    }
+
+    async function saveMonitoring(e) {
+      e.preventDefault();
+      const button = document.getElementById('monSaveBtn');
+      if (button.disabled) return;
+      button.disabled = true;
+      const res = await rpc('solar_mon_save', {
+        p_pin: monPinValue,
+        p_id: document.getElementById('monId').value || null,
+        p_label: document.getElementById('monLabel').value,
+        p_email: document.getElementById('monEmail').value,
+        p_password: document.getElementById('monPassword').value
+      });
+      button.disabled = false;
+      if (!res.ok) return monError(res.reason);
+      resetMonForm();
+      showToast('Account saved');
+      loadMonitoring(monPinValue);
+    }
+
+    async function deleteMonitoring(id) {
+      if (!confirm('Delete this account?')) return;
+      const res = await rpc('solar_mon_delete', { p_pin: monPinValue, p_id: id });
+      if (!res.ok) return monError(res.reason);
+      resetMonForm();
+      loadMonitoring(monPinValue);
+    }
+
     // Step Switcher
     function switchStep(stepNumber) {
       // Strictly lock Tab 4 whenever navigating to or away from it
@@ -751,7 +874,9 @@
         lockClientsTab();
       }
 
-      [1, 2, 3, 4].forEach(num => {
+      lockMonitoring(); // always lock when changing tabs
+
+      [1, 2, 3, 4, 5].forEach(num => {
         const sec = document.getElementById(`step-${num}`);
         const btn = document.getElementById(`nav-tab-${num}`);
         if (num === stepNumber) {
