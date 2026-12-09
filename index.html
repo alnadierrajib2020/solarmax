@@ -1072,7 +1072,12 @@
     async function saveCurrentClient() {
       if (isSaving) return;
       calculateSolar();
-      const name = document.getElementById('userName').value.trim() || 'Walk-in Client';
+      if (!document.getElementById('userName').value.trim()) {
+        showToast('Enter the client name first.');
+        switchStep(1);
+        return;
+      }
+      const name = document.getElementById('userName').value.trim();
       const location = document.getElementById('userLocation').value.trim() || 'Dumaguete City';
       const monthlyBill = parseFloat(document.getElementById('monthlyBill').value) || 0;
       const kwhRate = parseFloat(document.getElementById('kwhRate').value) || DEFAULT_RATE;
@@ -1097,10 +1102,20 @@
 
       if (res.ok) {
         setLastSavedName(nameKey);
+        clearClientForm();
+        switchStep(1);
         showToast(`Saved estimate for ${name}`);
       } else {
         showToast(reasonText(res.reason));
       }
+    }
+
+    function clearClientForm() {
+      ['userName', 'userLocation', 'userPhone', 'userEmail', 'monthlyBill'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('kwhRate').value = DEFAULT_RATE.toFixed(2);
+      appliances = [];
+      renderAppliances();
+      calculateSolar();
     }
 
     function renderSavedClients() {
@@ -1231,6 +1246,8 @@
       renderAppliances();
       calculateSolar();
       switchStep(3);
+      // Already in the list: edit it there instead of saving a copy
+      setLastSavedName((client.name || '').toLowerCase().replace(/\s+/g, ' '));
       showToast(`Loaded ${client.name}`);
     }
 
