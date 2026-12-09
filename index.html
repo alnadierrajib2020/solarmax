@@ -218,6 +218,22 @@
     ::-webkit-scrollbar-thumb { background: rgba(243, 146, 31, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(243, 146, 31, 0.6); }
   </style>
+  <style>
+    /* ================= SMARTPHONE SIZES ================= */
+    @media (max-width: 480px) {
+      body { padding: 12px 8px !important; }
+      nav.nav-shell button { white-space: normal !important; overflow: visible !important; font-size: 10px !important; line-height: 1.25 !important; padding: 8px 1px !important; }
+      section.glass-panel { padding: 16px 14px !important; }
+      input, select, textarea { font-size: 16px !important; } /* stops iPhone auto-zoom */
+      #unlockedClientsView > div:first-child { flex-wrap: wrap; gap: 8px; }
+      #savedClientsList .metric-card > div:last-child { display: grid; grid-template-columns: 1fr 1fr; }
+      #savedClientsList .metric-card > div:last-child > button { padding-top: 10px; padding-bottom: 10px; }
+      #savedClientsList h3, #savedClientsList h3 + p { white-space: normal !important; }
+    }
+    @media (max-width: 340px) {
+      nav.nav-shell button { font-size: 9px !important; }
+    }
+  </style>
 </head>
 <body class="py-6 px-4 flex flex-col justify-between items-center relative overflow-x-hidden">
 
