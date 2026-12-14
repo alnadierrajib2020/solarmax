@@ -230,6 +230,7 @@
       #savedClientsList .metric-card > div:last-child > button { padding-top: 10px; padding-bottom: 10px; }
       #savedClientsList h3, #savedClientsList h3 + p { white-space: normal !important; }
     }
+    body.cs-open #toastNotification { bottom: 90px !important; z-index: 60 !important; }
     @media (max-width: 340px) {
       nav.nav-shell button { font-size: 9px !important; }
     }
@@ -642,49 +643,17 @@
 
   </div>
 
-  <!-- ================= EDIT CLIENT MODAL ================= -->
-  <div id="editClientModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
-    <div class="glass-panel w-full max-w-sm rounded-2xl p-5 space-y-4 border border-amber-500/40 shadow-2xl step-animate">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-[#F59E0B]">Edit Client Estimate</h3>
-        <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-white text-lg font-bold leading-none cursor-pointer">&times;</button>
+  <!-- ================= CLIENT DETAILS SCREEN (full screen, view + edit) ================= -->
+  <div id="clientScreen" class="fixed inset-0 z-40 hidden overflow-y-auto" style="background:#050B16">
+    <div class="max-w-lg mx-auto min-h-full flex flex-col">
+      <div class="sticky top-0 z-10 flex items-center gap-2 px-3 py-3 border-b border-white/10" style="background:rgba(5,11,22,.96)">
+        <button type="button" onclick="closeClientScreen()" class="preset-chip px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">&larr; Back</button>
+        <h2 id="csTitle" class="flex-1 min-w-0 truncate text-sm font-extrabold text-white text-center">Client</h2>
+        <button type="button" id="csEditToggle" onclick="toggleClientEdit()" class="btn-gradient px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Edit</button>
       </div>
-      <input type="hidden" id="editClientId">
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Client Name</label>
-          <input type="text" id="editClientName" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Location</label>
-          <input type="text" id="editClientLocation" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-        </div>
-        <div>
-          <label for="editClientPhone" class="block text-xs font-semibold text-slate-300 mb-1">Contact Number</label>
-          <input type="tel" id="editClientPhone" maxlength="20" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-        </div>
-        <div>
-          <label for="editClientEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
-          <input type="email" id="editClientEmail" maxlength="160" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Monthly Bill (&#8369;)</label>
-            <input type="number" id="editClientBill" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold">
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Rate (&#8369;/kWh)</label>
-            <input type="number" step="0.01" id="editClientRate" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold">
-          </div>
-        </div>
-      </div>
-      <div class="flex items-center gap-2.5 pt-2">
-        <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold border border-white/10 cursor-pointer">
-          Cancel
-        </button>
-        <button type="button" onclick="saveEditedClient()" class="flex-1 btn-gradient py-2.5 rounded-xl text-xs font-bold cursor-pointer">
-          Save Changes
-        </button>
+      <div id="csBody" class="flex-1 p-4 space-y-4 pb-28"></div>
+      <div id="csActions" class="fixed bottom-0 inset-x-0 z-10 border-t border-white/10 px-3 py-3" style="background:rgba(5,11,22,.97)">
+        <div class="max-w-lg mx-auto flex gap-2" id="csActionsInner"></div>
       </div>
     </div>
   </div>
@@ -893,6 +862,7 @@
 
     // Step Switcher
     function switchStep(stepNumber) {
+      closeClientScreen();
       // Strictly lock Tab 4 whenever navigating to or away from it
       if (stepNumber === 4) {
         lockClientsTab();
@@ -960,6 +930,7 @@
     }
 
     function lockClientsTab() {
+      closeClientScreen();
       enteredPinBuffer = '';
       sessionPin = '';
       clientsCache = [];
@@ -1177,16 +1148,14 @@
             </div>
           </div>
 
-          ${clientDetailsHtml(client, est)}
-
           <div class="flex items-center justify-end gap-2 pt-0.5">
-            <button type="button" onclick="toggleClientDetails('${client.id}')" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            <button type="button" onclick="openClientScreen('${client.id}', false)" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
               Details
             </button>
             <button type="button" onclick="loadClientRecord('${client.id}')" class="btn-gradient px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
               View / Load
             </button>
-            <button type="button" onclick="openEditModal('${client.id}')" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            <button type="button" onclick="openClientScreen('${client.id}', true)" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
               Edit
             </button>
             <button type="button" onclick="openDeleteModal('${client.id}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
@@ -1200,34 +1169,6 @@
 
     function mapsUrl(address) {
       return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address || '');
-    }
-
-    function toggleClientDetails(id) {
-      document.getElementById(`details-${id}`).classList.toggle('hidden');
-    }
-
-    function clientDetailsHtml(client, est) {
-      const link = 'inline-block rounded px-2 py-0.5 bg-amber-400/20 text-amber-300 font-bold underline';
-      const mapUrl = mapsUrl(client.location);
-      const phone = String(est.phone || '');
-      const dial = phone.replace(/[^0-9+]/g, '');
-      const apps = (client.appliances || []).map(a =>
-        `<li>${escapeHtml(String(a.name))}: ${Number(a.qty)} x ${Number(a.watts)}W, ${Number(a.hrs)} hrs/day</li>`
-      ).join('');
-
-      return `
-        <div id="details-${client.id}" class="hidden bg-[#070F1D]/90 border border-white/10 rounded-lg p-3 text-xs text-slate-200 space-y-1.5 break-words">
-          <p>Address: <a href="${mapUrl}" target="_blank" rel="noopener" class="${link}">&#128205; ${escapeHtml(client.location)}</a></p>
-          <p>Number: ${dial ? `<a href="tel:${dial}" class="${link}">&#128222; ${escapeHtml(phone)}</a>` : 'None (add it using Edit)'}</p>
-          <p>Email: ${est.email ? `<a href="mailto:${encodeURIComponent(est.email).replace(/%40/g, '@')}" class="${link}">${escapeHtml(String(est.email))}</a>` : 'None (add it using Edit)'}</p>
-          <p>Date saved: ${escapeHtml(client.dateSaved || '')}</p>
-          <p>Monthly bill: &#8369;${Number(client.monthlyBill || 0).toLocaleString()} (&#8369;${Number(client.kwhRate || 0).toFixed(2)}/kWh)</p>
-          <p>Est. savings: &#8369;${Number(est.savings || 0).toLocaleString()}/mo</p>
-          <p>System: ${Number(est.systemKwp || 0).toFixed(2)} kWp, ${Number(est.panels || 0)} panels</p>
-          <p>Inverter: ${Number(est.inverterKw || 0).toFixed(1)} kW &bull; Battery: ${Number(est.batteryKwh || 0).toFixed(1)} kWh</p>
-          <p>Appliances:</p>
-          <ul class="list-disc pl-5">${apps || '<li>None listed</li>'}</ul>
-        </div>`;
     }
 
     function loadClientRecord(id) {
@@ -1251,95 +1192,249 @@
       showToast(`Loaded ${client.name}`);
     }
 
-    // Edit Modal Functions
-    function openEditModal(id) {
-      const clients = getSavedClients();
-      const client = clients.find(c => c.id === id);
-      if (!client) return;
+    // ================= CLIENT DETAILS SCREEN =================
+    let csClientId = '';
+    let csEditing = false;
+    let csDraftApps = [];
 
-      document.getElementById('editClientId').value = client.id;
-      document.getElementById('editClientName').value = client.name || '';
-      document.getElementById('editClientLocation').value = client.location || '';
-      document.getElementById('editClientPhone').value = (client.estimate && client.estimate.phone) || '';
-      document.getElementById('editClientEmail').value = (client.estimate && client.estimate.email) || '';
-      document.getElementById('editClientBill').value = client.monthlyBill || 0;
-      document.getElementById('editClientRate').value = client.kwhRate || DEFAULT_RATE;
-
-      document.getElementById('editClientModal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      document.getElementById('editClientModal').classList.add('hidden');
-    }
-
-    async function saveEditedClient() {
-      const id = document.getElementById('editClientId').value;
-      const clients = getSavedClients();
-      const index = clients.findIndex(c => c.id === id);
-      if (index === -1) return;
-
-      const updatedName = document.getElementById('editClientName').value.trim() || 'Walk-in Client';
-      const updatedLoc = document.getElementById('editClientLocation').value.trim() || 'Dumaguete City';
-      const updatedBill = parseFloat(document.getElementById('editClientBill').value) || 0;
-      const updatedRate = parseFloat(document.getElementById('editClientRate').value) || DEFAULT_RATE;
-
-      const clientApps = clients[index].appliances || [];
+    function computeEstimate(apps, bill, rate) {
       let appDailyKwh = 0;
       let appPeakWatts = 0;
-      clientApps.forEach(item => {
+      apps.forEach(item => {
         appDailyKwh += (item.qty * item.watts * item.hrs) / 1000;
         appPeakWatts += (item.qty * item.watts);
       });
-
-      const billDailyKwh = updatedBill > 0 ? (updatedBill / updatedRate) / 30 : 0;
+      const billDailyKwh = bill > 0 ? (bill / rate) / 30 : 0;
       const targetDailyKwh = appDailyKwh > 0 ? appDailyKwh : billDailyKwh;
+      const est = { savings: 0, panels: 0, systemKwp: 0, inverterKw: 0, batteryKwh: 0 };
+      if (targetDailyKwh <= 0) return est;
+      const reqKwp = targetDailyKwh / (SUN_HOURS * SYSTEM_EFFICIENCY);
+      const panelsCount = Math.max(1, Math.ceil((reqKwp * 1000) / PANEL_WATTS));
+      const sysKwp = (panelsCount * PANEL_WATTS) / 1000;
+      const minInv = Math.max(sysKwp, (appPeakWatts * 1.2) / 1000);
+      const stdInvs = [3.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0];
+      const invKw = stdInvs.find(v => v >= minInv) || Math.ceil(minInv);
+      const battKwh = Math.max(5.0, Math.ceil((targetDailyKwh * 0.6) / 5) * 5);
+      let savings = Math.round(sysKwp * SUN_HOURS * 30 * SYSTEM_EFFICIENCY * rate);
+      if (bill > 0 && savings > bill) savings = Math.round(bill);
+      est.savings = savings;
+      est.panels = panelsCount;
+      est.systemKwp = sysKwp;
+      est.inverterKw = invKw;
+      est.batteryKwh = battKwh;
+      return est;
+    }
 
-      let newEst = { savings: 0, panels: 0, systemKwp: 0, inverterKw: 0, batteryKwh: 0 };
-      if (targetDailyKwh > 0) {
-        const reqKwp = targetDailyKwh / (SUN_HOURS * SYSTEM_EFFICIENCY);
-        const panelsCount = Math.max(1, Math.ceil((reqKwp * 1000) / PANEL_WATTS));
-        const sysKwp = (panelsCount * PANEL_WATTS) / 1000;
-        const minInv = Math.max(sysKwp, (appPeakWatts * 1.2) / 1000);
-        const stdInvs = [3.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0];
-        const invKw = stdInvs.find(s => s >= minInv) || Math.ceil(minInv);
-        const battKwh = Math.max(5.0, Math.ceil((targetDailyKwh * 0.6) / 5) * 5);
-        let savings = Math.round(sysKwp * SUN_HOURS * 30 * SYSTEM_EFFICIENCY * updatedRate);
-        if (updatedBill > 0 && savings > updatedBill) savings = Math.round(updatedBill);
+    function csClient() {
+      return getSavedClients().find(c => c.id === csClientId);
+    }
 
-        newEst = {
-          savings: savings,
-          panels: panelsCount,
-          systemKwp: sysKwp,
-          inverterKw: invKw,
-          batteryKwh: battKwh
-        };
+    function openClientScreen(id, editMode) {
+      const client = getSavedClients().find(c => c.id === id);
+      if (!client) return;
+      csClientId = id;
+      csEditing = !!editMode;
+      csDraftApps = JSON.parse(JSON.stringify(client.appliances || []));
+      const screen = document.getElementById('clientScreen');
+      if (screen.classList.contains('hidden')) {
+        try { history.pushState({ clientScreen: true }, ''); } catch (e) {}
       }
+      screen.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('cs-open');
+      renderClientScreen();
+      screen.scrollTop = 0;
+    }
 
-      newEst.phone = document.getElementById('editClientPhone').value.trim();
-      newEst.email = document.getElementById('editClientEmail').value.trim();
+    function closeClientScreen() {
+      const screen = document.getElementById('clientScreen');
+      if (screen.classList.contains('hidden')) return;
+      screen.classList.add('hidden');
+      document.body.style.overflow = '';
+      document.body.classList.remove('cs-open');
+      csClientId = '';
+      csEditing = false;
+      try { if (history.state && history.state.clientScreen) history.back(); } catch (e) {}
+    }
 
+    // The phone's Back button closes the screen instead of leaving the app
+    window.addEventListener('popstate', () => {
+      const screen = document.getElementById('clientScreen');
+      if (!screen.classList.contains('hidden')) {
+        screen.classList.add('hidden');
+        document.body.style.overflow = '';
+      document.body.classList.remove('cs-open');
+        csClientId = '';
+        csEditing = false;
+      }
+    });
+
+    function toggleClientEdit() {
+      const client = csClient();
+      if (!client) return;
+      csEditing = !csEditing;
+      delete client._draft;
+      csDraftApps = JSON.parse(JSON.stringify(client.appliances || []));
+      renderClientScreen();
+      document.getElementById('clientScreen').scrollTop = 0;
+    }
+
+    function csSection(title, inner) {
+      return `<div class="metric-card rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-amber-400">${title}</h3>${inner}</div>`;
+    }
+
+    function csRow(label, valueHtml) {
+      return `<div class="flex items-start justify-between gap-3 text-sm">
+        <span class="text-slate-400 shrink-0">${label}</span>
+        <span class="text-right font-semibold text-white break-words min-w-0">${valueHtml}</span></div>`;
+    }
+
+    function csField(label, id, value, attrs) {
+      const c = csClient();
+      const d = c && c._draft;
+      if (d) {
+        const key = { csName: 'name', csLocation: 'location', csPhone: 'phone', csEmail: 'email', csBill: 'bill', csRate: 'rate' }[id];
+        if (key !== undefined) value = d[key];
+      }
+      return `<div><label for="${id}" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">${label}</label>
+        <input id="${id}" value="${escapeHtml(String(value))}" ${attrs || ''} class="sleek-input w-full rounded-xl px-3.5 py-3 text-base font-semibold"></div>`;
+    }
+
+    function renderClientScreen() {
+      const client = csClient();
+      if (!client) return closeClientScreen();
+      const est = client.estimate || {};
+      const link = 'inline-block rounded px-2 py-1 bg-amber-400/20 text-amber-300 font-bold underline';
+      const phone = String(est.phone || '');
+      const dial = phone.replace(/[^0-9+]/g, '');
+      const body = document.getElementById('csBody');
+      const actions = document.getElementById('csActionsInner');
+      const btn = 'flex-1 py-3 rounded-xl text-xs font-bold cursor-pointer';
+
+      document.getElementById('csTitle').textContent = csEditing ? 'Edit ' + (client.name || 'client') : (client.name || 'Client');
+      document.getElementById('csEditToggle').textContent = csEditing ? 'Cancel' : 'Edit';
+
+      if (!csEditing) {
+        const apps = (client.appliances || []);
+        const appRows = apps.map(a => `
+          <div class="flex items-center justify-between gap-3 text-sm border-t border-white/5 pt-2">
+            <span class="font-semibold text-white min-w-0 break-words">${escapeHtml(String(a.name))}</span>
+            <span class="text-slate-300 text-xs text-right shrink-0">${Number(a.qty)} &times; ${Number(a.watts)}W &bull; ${Number(a.hrs)} h/day</span>
+          </div>`).join('');
+        body.innerHTML =
+          csSection('Client', `
+            ${csRow('Name', escapeHtml(client.name || ''))}
+            ${csRow('Address', `<a href="${mapsUrl(client.location)}" target="_blank" rel="noopener" class="${link}">&#128205; ${escapeHtml(client.location || '')}</a>`)}
+            ${csRow('Number', dial ? `<a href="tel:${dial}" class="${link}">&#128222; ${escapeHtml(phone)}</a>` : '<span class="text-slate-500">None</span>')}
+            ${csRow('Email', est.email ? `<a href="mailto:${encodeURIComponent(est.email).replace(/%40/g, '@')}" class="${link}">${escapeHtml(String(est.email))}</a>` : '<span class="text-slate-500">None</span>')}
+            ${csRow('Date saved', escapeHtml(client.dateSaved || ''))}`) +
+          csSection('Electric bill', `
+            ${csRow('Monthly bill', '&#8369;' + Number(client.monthlyBill || 0).toLocaleString())}
+            ${csRow('Rate', '&#8369;' + Number(client.kwhRate || 0).toFixed(2) + ' / kWh')}`) +
+          csSection('Recommended system', `
+            ${csRow('Est. monthly savings', '<span class="text-[#F59E0B] text-base">&#8369;' + Number(est.savings || 0).toLocaleString() + '</span>')}
+            ${csRow('Solar panels', Number(est.panels || 0))}
+            ${csRow('System size', Number(est.systemKwp || 0).toFixed(2) + ' kWp')}
+            ${csRow('Inverter', Number(est.inverterKw || 0).toFixed(1) + ' kW')}
+            ${csRow('Battery backup', Number(est.batteryKwh || 0).toFixed(1) + ' kWh')}`) +
+          csSection('Appliances (' + apps.length + ')', appRows || '<p class="text-sm text-slate-500">None listed</p>');
+        actions.innerHTML = `
+          <button type="button" onclick="loadClientRecord('${client.id}'); closeClientScreen();" class="${btn} preset-chip">View / Load</button>
+          <button type="button" onclick="toggleClientEdit()" class="${btn} btn-gradient">Edit</button>
+          <button type="button" onclick="openDeleteModal('${client.id}')" class="${btn} bg-rose-950/70 text-rose-300 border border-rose-500/30">Delete</button>`;
+      } else {
+        const appRows = csDraftApps.map((a, i) => `
+          <div class="rounded-xl border border-white/10 p-3 space-y-2">
+            <div class="flex gap-2">
+              <input value="${escapeHtml(String(a.name || ''))}" oninput="csDraftApps[${i}].name = this.value" placeholder="Appliance" aria-label="Appliance name" class="sleek-input flex-1 min-w-0 rounded-xl px-3 py-2.5 text-base font-semibold">
+              <button type="button" onclick="csRemoveApp(${i})" aria-label="Remove appliance" class="bg-rose-950/70 text-rose-300 border border-rose-500/30 px-3 rounded-xl text-sm font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="text-[10px] uppercase text-slate-400">Qty<input type="number" min="0" value="${Number(a.qty) || 0}" oninput="csDraftApps[${i}].qty = Math.max(0, parseFloat(this.value) || 0)" class="sleek-input w-full rounded-xl px-2.5 py-2.5 text-base font-bold mt-1"></label>
+              <label class="text-[10px] uppercase text-slate-400">Watts<input type="number" min="0" value="${Number(a.watts) || 0}" oninput="csDraftApps[${i}].watts = Math.max(0, parseFloat(this.value) || 0)" class="sleek-input w-full rounded-xl px-2.5 py-2.5 text-base font-bold mt-1"></label>
+              <label class="text-[10px] uppercase text-slate-400">Hrs/day<input type="number" min="0" step="0.5" value="${Number(a.hrs) || 0}" oninput="csDraftApps[${i}].hrs = Math.max(0, parseFloat(this.value) || 0)" class="sleek-input w-full rounded-xl px-2.5 py-2.5 text-base font-bold mt-1"></label>
+            </div>
+          </div>`).join('');
+        body.innerHTML =
+          csSection('Client', `
+            ${csField('Client name', 'csName', client.name || '', 'type="text" maxlength="120"')}
+            ${csField('Address', 'csLocation', client.location || '', 'type="text" maxlength="160"')}
+            ${csField('Contact number', 'csPhone', phone, 'type="tel" maxlength="20"')}
+            ${csField('Email address', 'csEmail', est.email || '', 'type="email" maxlength="160"')}`) +
+          csSection('Electric bill', `
+            <div class="grid grid-cols-2 gap-3">
+              ${csField('Monthly bill (&#8369;)', 'csBill', client.monthlyBill || 0, 'type="number" min="0"')}
+              ${csField('Rate (&#8369;/kWh)', 'csRate', client.kwhRate || DEFAULT_RATE, 'type="number" min="0" step="0.01"')}
+            </div>`) +
+          csSection('Appliances', `${appRows || '<p class="text-sm text-slate-500">None listed</p>'}
+            <button type="button" onclick="csAddApp()" class="preset-chip w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">+ Add appliance</button>
+            <p class="text-[11px] text-slate-400">The recommended system is recalculated when you save.</p>`);
+        actions.innerHTML = `
+          <button type="button" onclick="toggleClientEdit()" class="${btn} bg-white/5 text-slate-300 border border-white/10">Cancel</button>
+          <button type="button" id="csSaveBtn" onclick="saveClientScreen()" class="${btn} btn-gradient">Save changes</button>`;
+      }
+    }
+
+    function csAddApp() {
+      csDraftApps.push({ id: Date.now() + Math.random(), name: '', qty: 1, watts: 0, hrs: 0 });
+      csKeepFields();
+      renderClientScreen();
+    }
+
+    function csRemoveApp(i) {
+      csDraftApps.splice(i, 1);
+      csKeepFields();
+      renderClientScreen();
+    }
+
+    // Keep what was typed in the top fields when the appliance list is redrawn
+    function csKeepFields() {
+      const g = id => document.getElementById(id);
+      if (!g('csName')) return;
+      const client = csClient();
+      client._draft = { name: g('csName').value, location: g('csLocation').value, phone: g('csPhone').value, email: g('csEmail').value, bill: g('csBill').value, rate: g('csRate').value };
+    }
+
+    async function saveClientScreen() {
+      const client = csClient();
+      if (!client) return;
+      const g = id => document.getElementById(id).value;
+      const name = g('csName').trim() || 'Walk-in Client';
+      const location = g('csLocation').trim() || 'Dumaguete City';
+      const bill = parseFloat(g('csBill')) || 0;
+      const rate = parseFloat(g('csRate')) || DEFAULT_RATE;
+      const apps = csDraftApps
+        .filter(a => String(a.name || '').trim() !== '' || Number(a.watts) > 0)
+        .map(a => ({ id: a.id, name: String(a.name || '').trim() || 'Appliance', qty: Number(a.qty) || 0, watts: Number(a.watts) || 0, hrs: Number(a.hrs) || 0 }));
+
+      const est = computeEstimate(apps, bill, rate);
+      est.phone = g('csPhone').trim();
+      est.email = g('csEmail').trim();
+
+      const button = document.getElementById('csSaveBtn');
+      if (button.disabled) return;
+      button.disabled = true;
       const res = await rpc('solar_update', {
-        p_pin: sessionPin,
-        p_id: id,
-        p_name: updatedName,
-        p_location: updatedLoc,
-        p_bill: updatedBill,
-        p_rate: updatedRate,
-        p_estimate: newEst
+        p_pin: sessionPin, p_id: client.id, p_name: name, p_location: location,
+        p_bill: bill, p_rate: rate, p_estimate: est, p_appliances: apps
       });
+      button.disabled = false;
       if (!res.ok) {
         showToast(reasonText(res.reason));
         return;
       }
-
-      clients[index].name = updatedName;
-      clients[index].location = updatedLoc;
-      clients[index].monthlyBill = updatedBill;
-      clients[index].kwhRate = updatedRate;
-      clients[index].estimate = newEst;
-
-      closeEditModal();
+      client.name = name;
+      client.location = location;
+      client.monthlyBill = bill;
+      client.kwhRate = rate;
+      client.appliances = apps;
+      client.estimate = est;
+      delete client._draft;
+      csEditing = false;
+      renderClientScreen();
       renderSavedClients();
+      document.getElementById('clientScreen').scrollTop = 0;
       showToast('Client details updated');
     }
 
@@ -1368,6 +1463,7 @@
       }
       clientsCache = clientsCache.filter(c => c.id !== id);
       closeDeleteModal();
+      closeClientScreen();
       renderSavedClients();
       showToast('Client record deleted');
     }
