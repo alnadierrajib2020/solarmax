@@ -615,7 +615,7 @@
       <h2 class="text-lg font-extrabold text-[#F59E0B]">Monitoring Accounts</h2>
 
       <form id="monLockView" onsubmit="unlockMonitoring(event)" class="space-y-3">
-        <input type="password" id="monPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter security PIN" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+        <input type="password" id="monPin" oninput="monPinTyped(this)" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter security PIN" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
         <button type="submit" class="btn-gradient w-full py-3 rounded-xl font-bold text-sm cursor-pointer">Unlock</button>
       </form>
 
@@ -786,14 +786,29 @@
       showToast(r === 'invalid' ? 'Email and password are required.' : reasonText(r));
     }
 
-    async function loadMonitoring(pin) {
-      const res = await rpc('solar_mon_list', { p_pin: pin });
-      if (!res.ok) return monError(res.reason);
+    let monChecking = false;
+
+    async function loadMonitoring(pin, auto) {
+      if (monChecking) return;
+      monChecking = true;
+      let res;
+      try { res = await rpc('solar_mon_list', { p_pin: pin }); } finally { monChecking = false; }
+      if (!res.ok) {
+        if (auto && res.reason === 'bad') noteAutoFail();
+        return monError(res.reason);
+      }
+      setPinLen(pin.length);
+      autoFailCount = 0;
       monPinValue = pin;
       monRows = res.rows || [];
       document.getElementById('monLockView').classList.add('hidden');
       document.getElementById('monView').classList.remove('hidden');
       renderMonitoring();
+    }
+
+    function monPinTyped(input) {
+      const n = getPinLen();
+      if (n && input.value.trim().length === n) loadMonitoring(input.value.trim(), true);
     }
 
     function unlockMonitoring(e) {
@@ -896,8 +911,33 @@
       return clientsCache;
     }
 
+    // The device remembers only how long the PIN is (never the PIN itself),
+    // so the lock opens by itself as soon as the last digit is typed.
+    let pinChecking = false;
+    let autoFailCount = 0;
+
+    function getPinLen() {
+      try {
+        const n = parseInt(localStorage.getItem('solarPinLen'), 10);
+        return n >= 4 && n <= 8 ? n : 0;
+      } catch (e) { return 0; }
+    }
+
+    function setPinLen(n) {
+      try {
+        if (n >= 4 && n <= 8) localStorage.setItem('solarPinLen', String(n));
+        else localStorage.removeItem('solarPinLen');
+      } catch (e) {}
+    }
+
+    // Called after a wrong PIN that was submitted automatically
+    function noteAutoFail() {
+      autoFailCount++;
+      if (autoFailCount >= 2) { setPinLen(0); autoFailCount = 0; } // length probably changed: use the button again
+    }
+
     function renderPinDots() {
-      const storedLen = Math.max(4, enteredPinBuffer.length);
+      const storedLen = Math.max(getPinLen() || 4, enteredPinBuffer.length);
       const container = document.getElementById('pinDotsContainer');
       container.innerHTML = '';
       for (let i = 0; i < storedLen; i++) {
@@ -911,10 +951,11 @@
     }
 
     function pressPinDigit(digit) {
-      if (enteredPinBuffer.length >= 8) return;
+      if (pinChecking || enteredPinBuffer.length >= 8) return;
       enteredPinBuffer += digit;
       document.getElementById('pinErrorMsg').textContent = '';
       renderPinDots();
+      if (getPinLen() && enteredPinBuffer.length === getPinLen()) verifyPin(true);
     }
 
     function backspacePinDigit() {
@@ -941,15 +982,19 @@
       renderPinDots();
     }
 
-    async function verifyPin() {
+    async function verifyPin(auto) {
       const errorEl = document.getElementById('pinErrorMsg');
       const dotsEl = document.getElementById('pinDotsContainer');
-      if (!enteredPinBuffer) return;
+      if (!enteredPinBuffer || pinChecking) return;
       const pin = enteredPinBuffer;
+      pinChecking = true;
       errorEl.textContent = 'Checking...';
-      const res = await rpc('solar_list', { p_pin: pin });
+      let res;
+      try { res = await rpc('solar_list', { p_pin: pin }); } finally { pinChecking = false; }
 
       if (res.ok) {
+        setPinLen(pin.length);
+        autoFailCount = 0;
         sessionPin = pin;
         clientsCache = (res.rows || []).map(mapRow);
         enteredPinBuffer = '';
@@ -959,6 +1004,7 @@
         document.getElementById('clientSearchInput').value = '';
         renderSavedClients();
       } else {
+        if (auto && res.reason === 'bad') noteAutoFail();
         errorEl.textContent = reasonText(res.reason);
         dotsEl.classList.remove('shake-error');
         void dotsEl.offsetWidth;
@@ -1022,6 +1068,7 @@
       }
 
       sessionPin = newVal;
+      setPinLen(newVal.length);
       status.textContent = 'Security PIN updated!';
       status.classList.add('text-emerald-400');
       showToast('Security PIN updated');
@@ -1332,13 +1379,13 @@
           csSection('Electric bill', `
             ${csRow('Monthly bill', '&#8369;' + Number(client.monthlyBill || 0).toLocaleString())}
             ${csRow('Rate', '&#8369;' + Number(client.kwhRate || 0).toFixed(2) + ' / kWh')}`) +
+          csSection('Appliances (' + apps.length + ')', appRows || '<p class="text-sm text-slate-500">None listed</p>') +
           csSection('Recommended system', `
             ${csRow('Est. monthly savings', '<span class="text-[#F59E0B] text-base">&#8369;' + Number(est.savings || 0).toLocaleString() + '</span>')}
             ${csRow('Solar panels', Number(est.panels || 0))}
             ${csRow('System size', Number(est.systemKwp || 0).toFixed(2) + ' kWp')}
             ${csRow('Inverter', Number(est.inverterKw || 0).toFixed(1) + ' kW')}
-            ${csRow('Battery backup', Number(est.batteryKwh || 0).toFixed(1) + ' kWh')}`) +
-          csSection('Appliances (' + apps.length + ')', appRows || '<p class="text-sm text-slate-500">None listed</p>');
+            ${csRow('Battery backup', Number(est.batteryKwh || 0).toFixed(1) + ' kWh')}`);
         actions.innerHTML = `
           <button type="button" onclick="loadClientRecord('${client.id}'); closeClientScreen();" class="${btn} preset-chip">View / Load</button>
           <button type="button" onclick="toggleClientEdit()" class="${btn} btn-gradient">Edit</button>
