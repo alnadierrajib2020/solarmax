@@ -615,11 +615,25 @@
       <h2 class="text-lg font-extrabold text-[#F59E0B]">Monitoring Accounts</h2>
 
       <form id="monLockView" onsubmit="unlockMonitoring(event)" class="space-y-3">
-        <input type="password" id="monPin" oninput="monPinTyped(this)" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter security PIN" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+        <input type="password" id="monPin" oninput="monPinTyped(this)" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Enter Monitoring PIN" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
         <button type="submit" class="btn-gradient w-full py-3 rounded-xl font-bold text-sm cursor-pointer">Unlock</button>
       </form>
 
       <div id="monView" class="space-y-4 hidden">
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleMonChangePin()" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">&#9881;&#65039; Change PIN</button>
+          <button type="button" onclick="lockMonitoring()" class="bg-[#081222] hover:bg-slate-900 text-slate-200 border border-white/15 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">&#128274; Lock</button>
+        </div>
+        <div id="monChangePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Monitoring PIN</h3>
+          <input type="password" id="monCurPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Current Monitoring PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="password" id="monNewPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+            <input type="password" id="monNewPin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+          </div>
+          <p id="monPinStatus" class="text-xs font-semibold hidden"></p>
+          <button type="button" onclick="updateMonPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">Save New PIN</button>
+        </div>
         <form onsubmit="saveMonitoring(event)" class="space-y-2">
           <input type="hidden" id="monId">
           <input type="text" id="monLabel" maxlength="120" autocomplete="off" placeholder="Client name (optional)" class="sleek-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold">
@@ -772,6 +786,7 @@
       monRows = [];
       document.getElementById('monPin').value = '';
       document.getElementById('monList').innerHTML = '';
+      document.getElementById('monChangePinBox').classList.add('hidden');
       resetMonForm();
       document.getElementById('monLockView').classList.remove('hidden');
       document.getElementById('monView').classList.add('hidden');
@@ -794,11 +809,11 @@
       let res;
       try { res = await rpc('solar_mon_list', { p_pin: pin }); } finally { monChecking = false; }
       if (!res.ok) {
-        if (auto && res.reason === 'bad') noteAutoFail();
+        if (auto && res.reason === 'bad') noteAutoFail('mon');
         return monError(res.reason);
       }
-      setPinLen(pin.length);
-      autoFailCount = 0;
+      setPinLen(pin.length, 'mon');
+      autoFails.mon = 0;
       monPinValue = pin;
       monRows = res.rows || [];
       document.getElementById('monLockView').classList.add('hidden');
@@ -806,8 +821,37 @@
       renderMonitoring();
     }
 
+    function toggleMonChangePin() {
+      const box = document.getElementById('monChangePinBox');
+      box.classList.toggle('hidden');
+      document.getElementById('monPinStatus').classList.add('hidden');
+      ['monCurPin', 'monNewPin', 'monNewPin2'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    async function updateMonPin() {
+      const cur = document.getElementById('monCurPin').value.trim();
+      const nw = document.getElementById('monNewPin').value.trim();
+      const cf = document.getElementById('monNewPin2').value.trim();
+      const status = document.getElementById('monPinStatus');
+      const fail = msg => { status.textContent = msg; status.classList.remove('hidden', 'text-emerald-400'); status.classList.add('text-rose-400'); };
+
+      if (!/^\d{4,8}$/.test(nw)) return fail('New PIN must be 4 to 8 numeric digits.');
+      if (nw !== cf) return fail('New PIN and confirmation do not match.');
+
+      const res = await rpc('solar_mon_change_pin', { p_old: cur, p_new: nw });
+      if (!res.ok) return fail(res.reason === 'bad' ? 'Current PIN is incorrect.' : reasonText(res.reason));
+
+      monPinValue = nw;
+      setPinLen(nw.length, 'mon');
+      status.textContent = 'Monitoring PIN updated!';
+      status.classList.remove('hidden', 'text-rose-400');
+      status.classList.add('text-emerald-400');
+      showToast('Monitoring PIN updated');
+      setTimeout(() => document.getElementById('monChangePinBox').classList.add('hidden'), 1000);
+    }
+
     function monPinTyped(input) {
-      const n = getPinLen();
+      const n = getPinLen('mon');
       if (n && input.value.trim().length === n) loadMonitoring(input.value.trim(), true);
     }
 
@@ -914,26 +958,28 @@
     // The device remembers only how long the PIN is (never the PIN itself),
     // so the lock opens by itself as soon as the last digit is typed.
     let pinChecking = false;
-    let autoFailCount = 0;
 
-    function getPinLen() {
+    function getPinLen(area) {
       try {
-        const n = parseInt(localStorage.getItem('solarPinLen'), 10);
+        const n = parseInt(localStorage.getItem(area === 'mon' ? 'solarMonPinLen' : 'solarPinLen'), 10);
         return n >= 4 && n <= 8 ? n : 0;
       } catch (e) { return 0; }
     }
 
-    function setPinLen(n) {
+    function setPinLen(n, area) {
+      const key = area === 'mon' ? 'solarMonPinLen' : 'solarPinLen';
       try {
-        if (n >= 4 && n <= 8) localStorage.setItem('solarPinLen', String(n));
-        else localStorage.removeItem('solarPinLen');
+        if (n >= 4 && n <= 8) localStorage.setItem(key, String(n));
+        else localStorage.removeItem(key);
       } catch (e) {}
     }
 
     // Called after a wrong PIN that was submitted automatically
-    function noteAutoFail() {
-      autoFailCount++;
-      if (autoFailCount >= 2) { setPinLen(0); autoFailCount = 0; } // length probably changed: use the button again
+    const autoFails = { clients: 0, mon: 0 };
+    function noteAutoFail(area) {
+      const k = area === 'mon' ? 'mon' : 'clients';
+      autoFails[k]++;
+      if (autoFails[k] >= 2) { setPinLen(0, area); autoFails[k] = 0; } // length probably changed: use the button again
     }
 
     function renderPinDots() {
@@ -994,7 +1040,7 @@
 
       if (res.ok) {
         setPinLen(pin.length);
-        autoFailCount = 0;
+        autoFails.clients = 0;
         sessionPin = pin;
         clientsCache = (res.rows || []).map(mapRow);
         enteredPinBuffer = '';
