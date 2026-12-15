@@ -561,9 +561,6 @@
             <p id="savedCountLabel" class="text-[11px] text-slate-400">0 saved records</p>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="toggleChangePinBox()" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              &#9881;&#65039; Change PIN
-            </button>
             <button type="button" onclick="lockClientsTab()" class="bg-[#081222] hover:bg-slate-900 text-slate-200 border border-white/15 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
               &#128274; Lock
             </button>
@@ -584,25 +581,6 @@
           </svg>
         </div>
 
-        <!-- Inline Change PIN Form -->
-        <div id="changePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Security PIN</h3>
-            <button type="button" onclick="toggleChangePinBox()" class="text-xs text-slate-400 hover:text-white cursor-pointer">&times; Close</button>
-          </div>
-          <div class="space-y-2">
-            <input type="password" id="currentPinInput" inputmode="numeric" maxlength="8" placeholder="Current PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-            <div class="grid grid-cols-2 gap-2">
-              <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-              <input type="password" id="confirmPinInput" inputmode="numeric" maxlength="8" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-            </div>
-          </div>
-          <p id="changePinStatus" class="text-xs font-semibold hidden"></p>
-          <button type="button" onclick="updateSecurityPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">
-            Save New PIN
-          </button>
-        </div>
-
         <!-- Saved Clients List Container -->
         <div id="savedClientsList" class="space-y-3 max-h-[390px] overflow-y-auto pr-0.5">
           <!-- Client cards rendered dynamically -->
@@ -621,18 +599,7 @@
 
       <div id="monView" class="space-y-4 hidden">
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="toggleMonChangePin()" class="preset-chip px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">&#9881;&#65039; Change PIN</button>
           <button type="button" onclick="lockMonitoring()" class="bg-[#081222] hover:bg-slate-900 text-slate-200 border border-white/15 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">&#128274; Lock</button>
-        </div>
-        <div id="monChangePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Monitoring PIN</h3>
-          <input type="password" id="monCurPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Current Monitoring PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-          <div class="grid grid-cols-2 gap-2">
-            <input type="password" id="monNewPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-            <input type="password" id="monNewPin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
-          </div>
-          <p id="monPinStatus" class="text-xs font-semibold hidden"></p>
-          <button type="button" onclick="updateMonPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">Save New PIN</button>
         </div>
         <form onsubmit="saveMonitoring(event)" class="space-y-2">
           <input type="hidden" id="monId">
@@ -645,6 +612,42 @@
           </div>
         </form>
         <div id="monList" class="space-y-2"></div>
+
+        <div class="border-t border-white/10 pt-4 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">PIN settings</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="toggleChangePinBox()" class="preset-chip py-2.5 rounded-xl text-xs font-bold cursor-pointer">&#9881;&#65039; Clients PIN</button>
+            <button type="button" onclick="toggleMonChangePin()" class="preset-chip py-2.5 rounded-xl text-xs font-bold cursor-pointer">&#9881;&#65039; Monitoring PIN</button>
+          </div>
+        <!-- Clients PIN change (lives at the bottom of Monitoring) -->
+          <div id="changePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Clients PIN</h3>
+              <button type="button" onclick="toggleChangePinBox()" class="text-xs text-slate-400 hover:text-white cursor-pointer">&times; Close</button>
+            </div>
+            <div class="space-y-2">
+              <input type="password" id="currentPinInput" inputmode="numeric" maxlength="8" placeholder="Current PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+                <input type="password" id="confirmPinInput" inputmode="numeric" maxlength="8" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+              </div>
+            </div>
+            <p id="changePinStatus" class="text-xs font-semibold hidden"></p>
+            <button type="button" onclick="updateSecurityPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">
+              Save New PIN
+            </button>
+          </div>
+        <div id="monChangePinBox" class="bg-[#081222]/95 border border-amber-500/40 rounded-xl p-4 space-y-3 hidden">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Update Monitoring PIN</h3>
+            <input type="password" id="monCurPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Current Monitoring PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="password" id="monNewPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="New PIN (4-8 digits)" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+              <input type="password" id="monNewPin2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Confirm PIN" class="sleek-input w-full rounded-lg px-3 py-2 text-xs font-semibold">
+            </div>
+            <p id="monPinStatus" class="text-xs font-semibold hidden"></p>
+            <button type="button" onclick="updateMonPin()" class="btn-gradient w-full py-2.5 rounded-lg text-xs font-bold cursor-pointer">Save New PIN</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -787,6 +790,7 @@
       document.getElementById('monPin').value = '';
       document.getElementById('monList').innerHTML = '';
       document.getElementById('monChangePinBox').classList.add('hidden');
+      document.getElementById('changePinBox').classList.add('hidden');
       resetMonForm();
       document.getElementById('monLockView').classList.remove('hidden');
       document.getElementById('monView').classList.add('hidden');
@@ -822,6 +826,7 @@
     }
 
     function toggleMonChangePin() {
+      document.getElementById('changePinBox').classList.add('hidden');
       const box = document.getElementById('monChangePinBox');
       box.classList.toggle('hidden');
       document.getElementById('monPinStatus').classList.add('hidden');
@@ -1078,6 +1083,7 @@
     });
 
     function toggleChangePinBox() {
+      document.getElementById('monChangePinBox').classList.add('hidden');
       const box = document.getElementById('changePinBox');
       const status = document.getElementById('changePinStatus');
       box.classList.toggle('hidden');
@@ -1113,7 +1119,7 @@
         return;
       }
 
-      sessionPin = newVal;
+      if (sessionPin) sessionPin = newVal; // only if the Clients tab is currently unlocked
       setPinLen(newVal.length);
       status.textContent = 'Security PIN updated!';
       status.classList.add('text-emerald-400');
